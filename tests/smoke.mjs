@@ -549,7 +549,7 @@ try {
     125,
   );
   assert.ok(retryRemote.ui_text.includes('Blue'));
-  const running = `${setupRemote},button:back,up,up`;
+  const running = `${setupRemote},button:back,up,up,up`;
   const mapper = await scenario('button-mapper', running);
   assert.ok(mapper.ui_text.includes('Open Luma with'));
   assert.deepEqual(
@@ -557,12 +557,13 @@ try {
       [
         'Open Luma with',
         'Open App Switcher with',
+        'Open inputs with',
         'Map button',
         'Choose by name',
         'Settings',
       ].includes(line),
     ),
-    ['Open Luma with', 'Open App Switcher with', 'Map button', 'Settings'],
+    ['Open Luma with', 'Open App Switcher with', 'Open inputs with', 'Map button', 'Settings'],
   );
   assert.ok(!mapper.ui_text.includes('Button Mapper'));
   const remotePicker = await scenario('remote-button', `${running},right,down,enter`);
@@ -576,7 +577,11 @@ try {
   const switcherPicker = await scenario('remote-switcher', `${running},down,right`);
   assert.equal(switcherPicker.subpage, 'SwitcherShortcut');
   assert.deepEqual(switcherPicker.focus, { Choice: 1 });
-  const buttonMapper = `${running},down,down`;
+  const inputsPicker = await scenario('remote-inputs', `${running},down,down,right`);
+  assert.equal(inputsPicker.subpage, 'InputsShortcut');
+  assert.deepEqual(inputsPicker.focus, { Choice: 0 });
+  assert.ok(inputsPicker.ui_text.includes('Inputs (Single press)'));
+  const buttonMapper = `${running},down,down,down`;
   // The fresh mapper lists its Back binding between Map button and Settings.
   const mapperSettings = buttonMapper + ',down,down,right';
   const nested = await scenario('button-mapper-navigation', `${mapperSettings},left`);
